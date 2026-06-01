@@ -414,33 +414,33 @@ input, textarea, select { font-family: inherit; outline: none; }
 
 /* ===== RESUME TEMPLATES ===== */
 /* Template 1: Modern (Brittany Chiang style) */
-.resume-modern { padding: 48px; font-family: 'Inter', sans-serif; }
-.resume-modern .rm-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 32px; gap: 24px; }
+.resume-modern { padding: 24px 30px; font-family: 'Inter', sans-serif; box-sizing: border-box; }
+.resume-modern .rm-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; gap: 20px; }
 .resume-modern .rm-header-left { flex: 1; }
-.resume-modern .rm-name { font-size: 2.8rem; font-weight: 900; color: #1a1a1a; line-height: 1.1; margin-bottom: 8px; }
-.resume-modern .rm-tagline { font-size: 1rem; color: #64748b; margin-bottom: 12px; max-width: 400px; }
-.resume-modern .rm-contact-right { text-align: right; font-size: 0.85rem; color: #475569; line-height: 1.9; white-space: nowrap; }
+.resume-modern .rm-name { font-size: 2.0rem; font-weight: 900; color: #1a1a1a; line-height: 1.1; margin-bottom: 4px; }
+.resume-modern .rm-tagline { font-size: 0.88rem; color: #64748b; margin-bottom: 4px; max-width: 460px; line-height: 1.35; }
+.resume-modern .rm-contact-right { text-align: right; font-size: 0.8rem; color: #475569; line-height: 1.5; white-space: nowrap; }
 .resume-modern .rm-contact-right a { color: #475569; text-decoration: none; }
 .resume-modern .rm-contact-right a:hover { color: #4F46E5; }
-.resume-modern .rm-body { display: grid; grid-template-columns: 1fr 300px; gap: 40px; }
-.resume-modern .rm-section { margin-bottom: 28px; }
+.resume-modern .rm-body { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; }
+.resume-modern .rm-section { margin-bottom: 12px; }
 .resume-modern .rm-section-title {
-  font-size: 1.1rem; font-weight: 700; color: #4F46E5;
+  font-size: 0.92rem; font-weight: 700; color: #4F46E5;
   text-transform: uppercase; letter-spacing: 0.5px;
-  margin-bottom: 16px; padding-bottom: 8px;
+  margin-bottom: 6px; padding-bottom: 2px;
   border-bottom: 2px solid #4F46E5;
 }
-.resume-modern .rm-entry { margin-bottom: 20px; }
+.resume-modern .rm-entry { margin-bottom: 8px; }
 .resume-modern .rm-entry-header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px; }
-.resume-modern .rm-entry-title { font-weight: 700; font-size: 1rem; }
+.resume-modern .rm-entry-title { font-weight: 700; font-size: 0.88rem; }
 .resume-modern .rm-entry-company { font-weight: 600; color: #334155; }
-.resume-modern .rm-entry-date { font-size: 0.85rem; color: #94a3b8; }
-.resume-modern .rm-entry-desc { font-size: 0.9rem; color: #475569; margin-top: 6px; line-height: 1.6; }
-.resume-modern .rm-entry-desc ul { padding-left: 18px; list-style: disc; }
-.resume-modern .rm-entry-desc li { margin-bottom: 4px; }
-.resume-modern .rm-skill-category { margin-bottom: 12px; }
-.resume-modern .rm-skill-category-title { font-weight: 700; font-size: 0.92rem; color: #1a1a1a; margin-bottom: 4px; }
-.resume-modern .rm-skill-category-list { font-size: 0.88rem; color: #475569; line-height: 1.6; }
+.resume-modern .rm-entry-date { font-size: 0.8rem; color: #94a3b8; }
+.resume-modern .rm-entry-desc { font-size: 0.8rem; color: #475569; margin-top: 2px; line-height: 1.35; }
+.resume-modern .rm-entry-desc ul { padding-left: 14px; list-style: disc; }
+.resume-modern .rm-entry-desc li { margin-bottom: 1px; }
+.resume-modern .rm-skill-category { margin-bottom: 4px; font-size: 0.8rem; line-height: 1.35; }
+.resume-modern .rm-skill-category-title { font-weight: 700; color: #1a1a1a; display: inline; margin-right: 4px; }
+.resume-modern .rm-skill-category-list { color: #475569; display: inline; }
 
 /* Template 2: Classic */
 .resume-classic { padding: 48px; font-family: 'Inter', sans-serif; }

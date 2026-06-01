@@ -230,20 +230,9 @@ export function bindPreviewEvents() {
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
       };
 
-      html2pdf().set(opt).from(element).outputPdf('blob').then((blob) => {
+      html2pdf().set(opt).from(element).save().then(() => {
         // Restore original background
         element.style.background = originalBg;
-
-        // Create a proper download link and trigger it
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${store.formData.fullName || 'resume'}_resume.pdf`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-
         showToast('PDF downloaded successfully!', 'success');
       }).catch((err) => {
         element.style.background = originalBg;

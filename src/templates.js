@@ -79,6 +79,23 @@ function renderModern(d) {
             </div>
           `).join('')}
         </div>` : ''}
+        ${d.certifications.some(c => c.name) ? `
+        <div class="rm-section">
+          <div class="rm-section-title">Certifications</div>
+          ${d.certifications.filter(c => c.name).map(c => `
+            <div class="rm-entry">
+              <div class="rm-entry-header">
+                <span class="rm-entry-title">${c.name}</span>
+                <span class="rm-entry-date">${c.issuer || ''}${c.date ? ' · ' + c.date : ''}</span>
+              </div>
+            </div>
+          `).join('')}
+        </div>` : ''}
+        ${d.achievements ? `
+        <div class="rm-section">
+          <div class="rm-section-title">Achievements</div>
+          <div class="rm-entry-desc">${parseBullets(d.achievements)}</div>
+        </div>` : ''}
       </div>
       <div class="rm-sidebar">
         ${(technicalSkills.length || programmingLangs.length || librariesFrameworks.length || toolsPlatforms.length || softSkills.length) ? `
@@ -86,28 +103,28 @@ function renderModern(d) {
           <div class="rm-section-title">Skills</div>
           ${technicalSkills.length ? `
           <div class="rm-skill-category">
-            <div class="rm-skill-category-title">Technical Skills</div>
-            <div class="rm-skill-category-list">${technicalSkills.join(', ')}</div>
+            <span class="rm-skill-category-title">Technical Skills:</span>
+            <span class="rm-skill-category-list">${technicalSkills.join(', ')}</span>
           </div>` : ''}
           ${programmingLangs.length ? `
           <div class="rm-skill-category">
-            <div class="rm-skill-category-title">Programming Languages</div>
-            <div class="rm-skill-category-list">${programmingLangs.join(', ')}</div>
+            <span class="rm-skill-category-title">Programming Languages:</span>
+            <span class="rm-skill-category-list">${programmingLangs.join(', ')}</span>
           </div>` : ''}
           ${librariesFrameworks.length ? `
           <div class="rm-skill-category">
-            <div class="rm-skill-category-title">Libraries & Frameworks</div>
-            <div class="rm-skill-category-list">${librariesFrameworks.join(', ')}</div>
+            <span class="rm-skill-category-title">Libraries & Frameworks:</span>
+            <span class="rm-skill-category-list">${librariesFrameworks.join(', ')}</span>
           </div>` : ''}
           ${toolsPlatforms.length ? `
           <div class="rm-skill-category">
-            <div class="rm-skill-category-title">Tools & Platforms</div>
-            <div class="rm-skill-category-list">${toolsPlatforms.join(', ')}</div>
+            <span class="rm-skill-category-title">Tools & Platforms:</span>
+            <span class="rm-skill-category-list">${toolsPlatforms.join(', ')}</span>
           </div>` : ''}
           ${softSkills.length ? `
           <div class="rm-skill-category">
-            <div class="rm-skill-category-title">Soft Skills</div>
-            <div class="rm-skill-category-list">${softSkills.join(', ')}</div>
+            <span class="rm-skill-category-title">Soft Skills:</span>
+            <span class="rm-skill-category-list">${softSkills.join(', ')}</span>
           </div>` : ''}
         </div>` : ''}
         ${d.education.some(e => e.institution) ? `
@@ -121,21 +138,6 @@ function renderModern(d) {
               ${e.gpa ? `<div class="rm-entry-date">GPA: ${e.gpa}</div>` : ''}
             </div>
           `).join('')}
-        </div>` : ''}
-        ${d.certifications.some(c => c.name) ? `
-        <div class="rm-section">
-          <div class="rm-section-title">Certifications</div>
-          ${d.certifications.filter(c => c.name).map(c => `
-            <div class="rm-entry">
-              <div class="rm-entry-title" style="font-size:0.9rem;">${c.name}</div>
-              <div class="rm-entry-date">${c.issuer || ''}${c.date ? ' · ' + c.date : ''}</div>
-            </div>
-          `).join('')}
-        </div>` : ''}
-        ${d.achievements ? `
-        <div class="rm-section">
-          <div class="rm-section-title">Achievements</div>
-          <div class="rm-entry-desc">${parseBullets(d.achievements)}</div>
         </div>` : ''}
       </div>
     </div>
