@@ -52,7 +52,7 @@ function renderHero() {
           <h3>10K+</h3><p>Resumes Created</p>
         </div>
         <div class="hero-stat">
-          <h3>3</h3><p>Pro Templates</p>
+          <h3>4</h3><p>Pro Templates</p>
         </div>
         <div class="hero-stat">
           <h3>100%</h3><p>Free to Use</p>
