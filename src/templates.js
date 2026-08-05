@@ -5,19 +5,28 @@ function parseSkills(str) {
   return str ? str.split(',').map(s => s.trim()).filter(Boolean) : [];
 }
 
-function parseBullets(str) {
+export function formatUrl(url) {
+  if (!url) return '';
+  const trimmed = url.trim();
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed;
+  }
+  return `https://${trimmed}`;
+}
+
+export function parseBullets(str) {
   if (!str) return '';
-  const lines = str.split('\n').filter(l => l.trim());
+  const lines = str.split('\n').map(l => l.trim()).filter(Boolean);
   if (lines.length <= 1) {
     // Split single paragraph into sentences for bullet points
     const text = str.trim();
-    const sentences = text.split(/(?<=[.!?])\s+/).filter(s => s.trim());
+    const sentences = text.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
     if (sentences.length > 1) {
-      return '<ul>' + sentences.map(s => `<li>${s.replace(/^[•\-\*]\s*/, '').trim()}</li>`).join('') + '</ul>';
+      return '<ul class="bullet-list">' + sentences.map(s => `<li class="bullet-item"><span class="bullet-marker">•</span><span class="bullet-content">${s.replace(/^[•\-\*]\s*/, '')}</span></li>`).join('') + '</ul>';
     }
     return `<p>${str}</p>`;
   }
-  return '<ul>' + lines.map(l => `<li>${l.replace(/^[•\-\*]\s*/, '')}</li>`).join('') + '</ul>';
+  return '<ul class="bullet-list">' + lines.map(l => `<li class="bullet-item"><span class="bullet-marker">•</span><span class="bullet-content">${l.replace(/^[•\-\*]\s*/, '')}</span></li>`).join('') + '</ul>';
 }
 
 export function renderResumeTemplate(template) {
@@ -26,15 +35,18 @@ export function renderResumeTemplate(template) {
     case 'modern': return renderModern(d);
     case 'classic': return renderClassic(d);
     case 'minimal': return renderMinimal(d);
+    case 'academic': return renderAcademic(d);
     default: return renderModern(d);
   }
 }
 
 function renderModern(d) {
-  const technicalSkills = parseSkills(d.skills.technical);
-  const programmingLangs = parseSkills(d.skills.languages);
+  const frontendBackend = parseSkills(d.skills.frontendBackend);
+  const languagesConcepts = parseSkills(d.skills.languagesConcepts);
+  const databaseTools = parseSkills(d.skills.databaseTools);
   const librariesFrameworks = parseSkills(d.skills.soft);
-  const toolsPlatforms = parseSkills(d.skills.tools);
+  const aiMachineLearning = parseSkills(d.skills.aiMachineLearning);
+  const tools = parseSkills(d.skills.tools);
   const softSkills = parseSkills(d.skills.softSkills);
   return `
   <div class="resume-modern">
@@ -44,10 +56,12 @@ function renderModern(d) {
         ${d.summary ? `<div class="rm-tagline">${d.summary}</div>` : ''}
       </div>
       <div class="rm-contact-right">
-        ${d.email ? `<div>${d.email}</div>` : ''}
-        ${d.phone ? `<div>${d.phone}</div>` : ''}
-        ${d.github ? `<div><a href="${d.github}">${d.github.replace(/^https?:\/\//, '')}</a></div>` : ''}
-        ${d.linkedin ? `<div><a href="${d.linkedin}">${d.linkedin.replace(/^https?:\/\//, '')}</a></div>` : ''}
+        ${d.email ? `<div><span class="rm-contact-item">${d.email} <i class="fas fa-envelope rm-contact-icon"></i></span></div>` : ''}
+        ${d.phone ? `<div><span class="rm-contact-item">${d.phone} <i class="fas fa-phone rm-contact-icon"></i></span></div>` : ''}
+        ${d.location ? `<div><span class="rm-contact-item">${d.location} <i class="fas fa-map-marker-alt rm-contact-icon"></i></span></div>` : ''}
+        ${d.github ? `<div><a href="${formatUrl(d.github)}" target="_blank" class="rm-contact-item">GitHub <i class="fab fa-github rm-contact-icon"></i></a></div>` : ''}
+        ${d.linkedin ? `<div><a href="${formatUrl(d.linkedin)}" target="_blank" class="rm-contact-item">LinkedIn <i class="fab fa-linkedin rm-contact-icon"></i></a></div>` : ''}
+        ${d.website ? `<div><a href="${formatUrl(d.website)}" target="_blank" class="rm-contact-item">Portfolio <i class="fas fa-globe rm-contact-icon"></i></a></div>` : ''}
       </div>
     </div>
     <div class="rm-body">
@@ -72,9 +86,15 @@ function renderModern(d) {
           ${d.projects.filter(p => p.name).map(p => `
             <div class="rm-entry">
               <div class="rm-entry-header">
-                <span class="rm-entry-title">${p.name}</span>
-                ${p.technologies ? `<span class="rm-entry-date">${p.technologies}</span>` : ''}
+                <span class="rm-entry-title">
+                  ${p.name}
+                  ${p.link ? `
+                    <a href="${formatUrl(p.link)}" target="_blank" class="rm-project-link">
+                      <i class="${p.link.includes('github') ? 'fab fa-github' : 'fas fa-link'}"></i> Link
+                    </a>` : ''}
+                </span>
               </div>
+              ${p.technologies ? `<div class="rm-project-tech">${p.technologies}</div>` : ''}
               <div class="rm-entry-desc">${parseBullets(p.description)}</div>
             </div>
           `).join('')}
@@ -83,48 +103,51 @@ function renderModern(d) {
         <div class="rm-section">
           <div class="rm-section-title">Certifications</div>
           ${d.certifications.filter(c => c.name).map(c => `
-            <div class="rm-entry">
-              <div class="rm-entry-header">
-                <span class="rm-entry-title">${c.name}</span>
-                <span class="rm-entry-date">${c.issuer || ''}${c.date ? ' · ' + c.date : ''}</span>
-              </div>
+            <div class="rm-entry" style="margin-bottom: 8px;">
+              <div class="rm-entry-title" style="font-size:0.95rem;font-weight:700;color:#1a1a1a;">${c.name}</div>
+              <div class="rm-entry-date" style="font-size:0.88rem;color:#64748b;margin-top:2px;">${c.issuer || ''}${c.date ? ' · ' + c.date : ''}</div>
             </div>
           `).join('')}
         </div>` : ''}
-        ${d.achievements ? `
-        <div class="rm-section">
-          <div class="rm-section-title">Achievements</div>
-          <div class="rm-entry-desc">${parseBullets(d.achievements)}</div>
-        </div>` : ''}
       </div>
       <div class="rm-sidebar">
-        ${(technicalSkills.length || programmingLangs.length || librariesFrameworks.length || toolsPlatforms.length || softSkills.length) ? `
+        ${(frontendBackend.length || languagesConcepts.length || databaseTools.length || librariesFrameworks.length || aiMachineLearning.length || tools.length || softSkills.length) ? `
         <div class="rm-section">
           <div class="rm-section-title">Skills</div>
-          ${technicalSkills.length ? `
+          ${frontendBackend.length ? `
           <div class="rm-skill-category">
             <span class="rm-skill-category-title">Technical Skills:</span>
-            <span class="rm-skill-category-list">${technicalSkills.join(', ')}</span>
+            <span class="rm-skill-category-list">${frontendBackend.join(', ')}</span>
           </div>` : ''}
-          ${programmingLangs.length ? `
+          ${languagesConcepts.length ? `
           <div class="rm-skill-category">
             <span class="rm-skill-category-title">Programming Languages:</span>
-            <span class="rm-skill-category-list">${programmingLangs.join(', ')}</span>
+            <span class="rm-skill-category-list">${languagesConcepts.join(', ')}</span>
           </div>` : ''}
           ${librariesFrameworks.length ? `
           <div class="rm-skill-category">
             <span class="rm-skill-category-title">Libraries & Frameworks:</span>
             <span class="rm-skill-category-list">${librariesFrameworks.join(', ')}</span>
           </div>` : ''}
-          ${toolsPlatforms.length ? `
+          ${tools.length ? `
           <div class="rm-skill-category">
             <span class="rm-skill-category-title">Tools & Platforms:</span>
-            <span class="rm-skill-category-list">${toolsPlatforms.join(', ')}</span>
+            <span class="rm-skill-category-list">${tools.join(', ')}</span>
           </div>` : ''}
           ${softSkills.length ? `
           <div class="rm-skill-category">
             <span class="rm-skill-category-title">Soft Skills:</span>
             <span class="rm-skill-category-list">${softSkills.join(', ')}</span>
+          </div>` : ''}
+          ${databaseTools.length ? `
+          <div class="rm-skill-category">
+            <span class="rm-skill-category-title">Database & Tools:</span>
+            <span class="rm-skill-category-list">${databaseTools.join(', ')}</span>
+          </div>` : ''}
+          ${aiMachineLearning.length ? `
+          <div class="rm-skill-category">
+            <span class="rm-skill-category-title">AI & Machine Learning:</span>
+            <span class="rm-skill-category-list">${aiMachineLearning.join(', ')}</span>
           </div>` : ''}
         </div>` : ''}
         ${d.education.some(e => e.institution) ? `
@@ -139,79 +162,88 @@ function renderModern(d) {
             </div>
           `).join('')}
         </div>` : ''}
+        ${d.achievements ? `
+        <div class="rm-section">
+          <div class="rm-section-title">Achievements</div>
+          <div class="rm-entry-desc">${parseBullets(d.achievements)}</div>
+        </div>` : ''}
       </div>
     </div>
   </div>`;
 }
 
 function renderClassic(d) {
-  const allSkills = [...parseSkills(d.skills.technical), ...parseSkills(d.skills.languages), ...parseSkills(d.skills.tools), ...parseSkills(d.skills.soft), ...parseSkills(d.skills.softSkills)];
+  const frontendBackend = parseSkills(d.skills.frontendBackend);
+  const languagesConcepts = parseSkills(d.skills.languagesConcepts);
+  const databaseTools = parseSkills(d.skills.databaseTools);
+  const soft = parseSkills(d.skills.soft);
+  const aiMachineLearning = parseSkills(d.skills.aiMachineLearning);
+  const tools = parseSkills(d.skills.tools);
+  const softSkills = parseSkills(d.skills.softSkills);
+
   return `
   <div class="resume-classic">
     <div class="rc-header">
       <div class="rc-name">${d.fullName || 'Your Name'}</div>
       <div class="rc-contact">
-        ${d.email ? `<span>${d.email}</span>` : ''}
-        ${d.phone ? `<span>${d.phone}</span>` : ''}
-        ${d.location ? `<span>${d.location}</span>` : ''}
-        ${d.website ? `<span>${d.website.replace(/^https?:\/\//, '')}</span>` : ''}
-        ${d.github ? `<span>${d.github.replace(/^https?:\/\//, '')}</span>` : ''}
+        ${d.email ? `<span><i class="fas fa-envelope"></i> ${d.email}</span>` : ''}
+        ${d.phone ? `<span><i class="fas fa-phone"></i> ${d.phone}</span>` : ''}
+        ${d.location ? `<span><i class="fas fa-map-marker-alt"></i> ${d.location}</span>` : ''}
+        ${d.github ? `<span><a href="${formatUrl(d.github)}" target="_blank"><i class="fab fa-github"></i> GitHub</a></span>` : ''}
+        ${d.linkedin ? `<span><a href="${formatUrl(d.linkedin)}" target="_blank"><i class="fab fa-linkedin"></i> LinkedIn</a></span>` : ''}
+        ${d.website ? `<span><a href="${formatUrl(d.website)}" target="_blank"><i class="fas fa-globe"></i> Portfolio</a></span>` : ''}
       </div>
     </div>
     ${d.summary ? `
     <div class="rc-section">
       <div class="rc-section-title">Professional Summary</div>
-      <p style="font-size:0.9rem;color:#444;line-height:1.6;">${d.summary}</p>
+      <p style="font-size:0.9rem;color:#444;line-height:1.5;margin:0;">${d.summary}</p>
     </div>` : ''}
-    ${d.education.some(e => e.institution) ? `
-    <div class="rc-section">
-      <div class="rc-section-title">Education</div>
-      ${d.education.filter(e => e.institution).map(e => `
-        <div class="rc-entry">
-          <div class="rc-entry-row">
-            <span class="rc-entry-title">${e.degree}${e.field ? ' in ' + e.field : ''}${e.degree || e.field ? ',' : ''} ${e.institution}</span>
-            <span class="rc-entry-loc">${e.location || ''}</span>
-          </div>
-          <div class="rc-entry-row">
-            <span class="rc-entry-sub">${e.gpa ? 'GPA: ' + e.gpa : ''}</span>
-            <span class="rc-entry-date">${e.startDate}${e.endDate ? ' — ' + e.endDate : ''}</span>
-          </div>
-          ${e.achievements ? `<div class="rc-entry-desc">${parseBullets(e.achievements)}</div>` : ''}
-        </div>
-      `).join('')}
-    </div>` : ''}
-    ${allSkills.length ? `
+    ${(frontendBackend.length || languagesConcepts.length || databaseTools.length || soft.length || aiMachineLearning.length || tools.length || softSkills.length) ? `
     <div class="rc-section">
       <div class="rc-section-title">Technical Skills</div>
-      <div class="rc-skills">${allSkills.map(s => `<span class="rc-skill">${s}</span>`).join(' · ')}</div>
-    </div>` : ''}
-    ${d.experience.some(e => e.title || e.company) ? `
-    <div class="rc-section">
-      <div class="rc-section-title">Experience</div>
-      ${d.experience.filter(e => e.title || e.company).map(e => `
-        <div class="rc-entry">
-          <div class="rc-entry-row">
-            <span class="rc-entry-title">${e.title}${e.company ? ' · ' + e.company : ''}</span>
-            <span class="rc-entry-loc">${e.location || ''}</span>
-          </div>
-          <div class="rc-entry-row">
-            <span class="rc-entry-sub"></span>
-            <span class="rc-entry-date">${e.startDate}${e.endDate ? ' — ' + e.endDate : ''}</span>
-          </div>
-          <div class="rc-entry-desc">${parseBullets(e.description)}</div>
-        </div>
-      `).join('')}
+      <div class="rc-skills-group">
+        ${frontendBackend.length ? `<div class="rc-skill-row"><strong>Frontend & Backend:</strong> ${frontendBackend.join(', ')}</div>` : ''}
+        ${languagesConcepts.length ? `<div class="rc-skill-row"><strong>Programming Languages & Core Concepts:</strong> ${languagesConcepts.join(', ')}</div>` : ''}
+        ${databaseTools.length ? `<div class="rc-skill-row"><strong>Database & Tools:</strong> ${databaseTools.join(', ')}</div>` : ''}
+        ${soft.length ? `<div class="rc-skill-row"><strong>Libraries & Frameworks:</strong> ${soft.join(', ')}</div>` : ''}
+        ${aiMachineLearning.length ? `<div class="rc-skill-row"><strong>AI & Machine Learning:</strong> ${aiMachineLearning.join(', ')}</div>` : ''}
+        ${tools.length ? `<div class="rc-skill-row"><strong>Tools:</strong> ${tools.join(', ')}</div>` : ''}
+        ${softSkills.length ? `<div class="rc-skill-row"><strong>Soft Skills:</strong> ${softSkills.join(', ')}</div>` : ''}
+      </div>
     </div>` : ''}
     ${d.projects.some(p => p.name) ? `
     <div class="rc-section">
       <div class="rc-section-title">Projects</div>
       ${d.projects.filter(p => p.name).map(p => `
         <div class="rc-entry">
-          <div class="rc-entry-row">
-            <span class="rc-entry-title">${p.name}</span>
-            <span class="rc-entry-loc">${p.technologies || ''}</span>
+          <div class="rc-project-header">
+            <span class="rc-project-title">
+              <strong>${p.name}</strong>
+              ${p.link ? `
+                <a href="${formatUrl(p.link)}" target="_blank" class="rc-project-link">
+                  <i class="${p.link.includes('github') ? 'fab fa-github' : 'fas fa-link'}"></i> Link
+                </a>` : ''}
+            </span>
+            <span class="rc-project-tech">${p.technologies || ''}</span>
           </div>
           <div class="rc-entry-desc">${parseBullets(p.description)}</div>
+        </div>
+      `).join('')}
+    </div>` : ''}
+    ${d.education.some(e => e.institution) ? `
+    <div class="rc-section">
+      <div class="rc-section-title">Education</div>
+      ${d.education.filter(e => e.institution).map(e => `
+        <div class="rc-entry">
+          <div class="rc-edu-row-1">
+            <strong>${e.degree}${e.field ? ' in ' + e.field : ''}, ${e.institution}</strong>
+          </div>
+          <div class="rc-edu-row-2">
+            <span class="rc-edu-gpa">${e.gpa ? `GPA: ${e.gpa}` : ''}</span>
+            <span class="rc-edu-dates">${e.startDate}${e.endDate ? ' — ' + e.endDate : ''}</span>
+          </div>
+          ${e.achievements ? `<div class="rc-entry-desc" style="margin-top: 4px;">${parseBullets(e.achievements)}</div>` : ''}
         </div>
       `).join('')}
     </div>` : ''}
@@ -219,11 +251,9 @@ function renderClassic(d) {
     <div class="rc-section">
       <div class="rc-section-title">Certifications</div>
       ${d.certifications.filter(c => c.name).map(c => `
-        <div class="rc-entry">
-          <div class="rc-entry-row">
-            <span class="rc-entry-title">${c.name}</span>
-            <span class="rc-entry-date">${c.issuer || ''}${c.date ? ' · ' + c.date : ''}</span>
-          </div>
+        <div class="rc-cert-row">
+          <strong>${c.name}</strong>
+          <span class="rc-cert-meta">${c.issuer ? c.issuer : ''}${c.date ? ' · ' + c.date : ''}</span>
         </div>
       `).join('')}
     </div>` : ''}
@@ -236,7 +266,14 @@ function renderClassic(d) {
 }
 
 function renderMinimal(d) {
-  const allSkills = [...parseSkills(d.skills.technical), ...parseSkills(d.skills.languages), ...parseSkills(d.skills.tools), ...parseSkills(d.skills.soft), ...parseSkills(d.skills.softSkills)];
+  const frontendBackend = parseSkills(d.skills.frontendBackend);
+  const languagesConcepts = parseSkills(d.skills.languagesConcepts);
+  const databaseTools = parseSkills(d.skills.databaseTools);
+  const soft = parseSkills(d.skills.soft);
+  const aiMachineLearning = parseSkills(d.skills.aiMachineLearning);
+  const tools = parseSkills(d.skills.tools);
+  const softSkills = parseSkills(d.skills.softSkills);
+
   return `
   <div class="resume-minimal">
     <div class="rmn-header">
@@ -245,21 +282,46 @@ function renderMinimal(d) {
         ${d.summary ? `<div class="rmn-tagline">${d.summary}</div>` : ''}
       </div>
       <div class="rmn-contact">
-        ${d.email ? `${d.email}<br/>` : ''}
-        ${d.phone ? `${d.phone}<br/>` : ''}
-        ${d.location ? `${d.location}<br/>` : ''}
-        ${d.website ? `${d.website.replace(/^https?:\/\//, '')}<br/>` : ''}
-        ${d.github ? `${d.github.replace(/^https?:\/\//, '')}` : ''}
+        ${d.email ? `<div><i class="fas fa-envelope"></i> ${d.email}</div>` : ''}
+        ${d.phone ? `<div><i class="fas fa-phone"></i> ${d.phone}</div>` : ''}
+        ${d.location ? `<div><i class="fas fa-map-marker-alt"></i> ${d.location}</div>` : ''}
+        ${d.github ? `<div><a href="${formatUrl(d.github)}" target="_blank"><i class="fab fa-github"></i> GitHub</a></div>` : ''}
+        ${d.linkedin ? `<div><a href="${formatUrl(d.linkedin)}" target="_blank"><i class="fab fa-linkedin"></i> LinkedIn</a></div>` : ''}
+        ${d.website ? `<div><a href="${formatUrl(d.website)}" target="_blank"><i class="fas fa-globe"></i> Portfolio</a></div>` : ''}
       </div>
     </div>
-    ${d.experience.some(e => e.title || e.company) ? `
+    ${(frontendBackend.length || languagesConcepts.length || databaseTools.length || soft.length || aiMachineLearning.length || tools.length || softSkills.length) ? `
     <div class="rmn-section">
-      <div class="rmn-section-title">Experience</div>
-      ${d.experience.filter(e => e.title || e.company).map(e => `
-        <div class="rmn-entry">
-          <div class="rmn-entry-title">${e.title}${e.company ? ' at ' + e.company : ''}</div>
-          <div class="rmn-entry-meta">${e.location ? e.location + ' · ' : ''}${e.startDate}${e.endDate ? ' — ' + e.endDate : ''}</div>
-          <div class="rmn-entry-desc">${parseBullets(e.description)}</div>
+      <div class="rmn-section-title">Skills</div>
+      <div class="rmn-skills-list">
+        ${frontendBackend.length ? `<div class="rmn-skill-row"><div class="rmn-skill-line"></div><div class="rmn-skill-content"><strong>Frontend & Backend:</strong> ${frontendBackend.join(', ')}</div></div>` : ''}
+        ${languagesConcepts.length ? `<div class="rmn-skill-row"><div class="rmn-skill-line"></div><div class="rmn-skill-content"><strong>Programming Languages & Core Concepts:</strong> ${languagesConcepts.join(', ')}</div></div>` : ''}
+        ${databaseTools.length ? `<div class="rmn-skill-row"><div class="rmn-skill-line"></div><div class="rmn-skill-content"><strong>Database & Tools:</strong> ${databaseTools.join(', ')}</div></div>` : ''}
+        ${soft.length ? `<div class="rmn-skill-row"><div class="rmn-skill-line"></div><div class="rmn-skill-content"><strong>Libraries & Frameworks:</strong> ${soft.join(', ')}</div></div>` : ''}
+        ${aiMachineLearning.length ? `<div class="rmn-skill-row"><div class="rmn-skill-line"></div><div class="rmn-skill-content"><strong>AI & Machine Learning:</strong> ${aiMachineLearning.join(', ')}</div></div>` : ''}
+        ${tools.length ? `<div class="rmn-skill-row"><div class="rmn-skill-line"></div><div class="rmn-skill-content"><strong>Tools:</strong> ${tools.join(', ')}</div></div>` : ''}
+        ${softSkills.length ? `<div class="rmn-skill-row"><div class="rmn-skill-line"></div><div class="rmn-skill-content"><strong>Soft Skills:</strong> ${softSkills.join(', ')}</div></div>` : ''}
+      </div>
+    </div>` : ''}
+    ${d.projects.some(p => p.name) ? `
+    <div class="rmn-section">
+      <div class="rmn-section-title">Projects</div>
+      ${d.projects.filter(p => p.name).map(p => `
+        <div class="rmn-project-item">
+          <div class="rmn-entry-title">
+            ${p.name}
+            ${p.link ? `
+              <a href="${formatUrl(p.link)}" target="_blank" class="rmn-link">
+                <i class="fas fa-link"></i> Link
+              </a>` : ''}
+          </div>
+          ${p.technologies ? `<div class="rmn-entry-tech">${p.technologies}</div>` : ''}
+          <div class="rmn-entry-body-container">
+            <div class="rmn-entry-line"></div>
+            <div class="rmn-entry-body">
+              ${parseBullets(p.description)}
+            </div>
+          </div>
         </div>
       `).join('')}
     </div>` : ''}
@@ -267,26 +329,15 @@ function renderMinimal(d) {
     <div class="rmn-section">
       <div class="rmn-section-title">Education</div>
       ${d.education.filter(e => e.institution).map(e => `
-        <div class="rmn-entry">
+        <div class="rmn-edu-item">
           <div class="rmn-entry-title">${e.institution}</div>
-          <div class="rmn-entry-meta">${e.degree}${e.field ? ' in ' + e.field : ''} · ${e.startDate}${e.endDate ? ' — ' + e.endDate : ''}${e.gpa ? ' · GPA: ' + e.gpa : ''}</div>
-          ${e.achievements ? `<div class="rmn-entry-desc">${parseBullets(e.achievements)}</div>` : ''}
-        </div>
-      `).join('')}
-    </div>` : ''}
-    ${allSkills.length ? `
-    <div class="rmn-section">
-      <div class="rmn-section-title">Skills</div>
-      <div class="rmn-skills">${allSkills.map(s => `<span class="rmn-skill">${s}</span>`).join('')}</div>
-    </div>` : ''}
-    ${d.projects.some(p => p.name) ? `
-    <div class="rmn-section">
-      <div class="rmn-section-title">Projects</div>
-      ${d.projects.filter(p => p.name).map(p => `
-        <div class="rmn-entry">
-          <div class="rmn-entry-title">${p.name}</div>
-          ${p.technologies ? `<div class="rmn-entry-meta">${p.technologies}</div>` : ''}
-          <div class="rmn-entry-desc">${parseBullets(p.description)}</div>
+          <div class="rmn-entry-body-container">
+            <div class="rmn-entry-line"></div>
+            <div class="rmn-entry-body">
+              <div><strong>${e.degree}${e.field ? ' in ' + e.field : ''}</strong> · ${e.startDate}${e.endDate ? ' — ' + e.endDate : ''}${e.gpa ? ' · GPA: ' + e.gpa : ''}</div>
+              ${e.achievements ? parseBullets(e.achievements) : ''}
+            </div>
+          </div>
         </div>
       `).join('')}
     </div>` : ''}
@@ -294,16 +345,140 @@ function renderMinimal(d) {
     <div class="rmn-section">
       <div class="rmn-section-title">Certifications</div>
       ${d.certifications.filter(c => c.name).map(c => `
-        <div class="rmn-entry">
+        <div class="rmn-cert-item">
           <div class="rmn-entry-title">${c.name}</div>
-          <div class="rmn-entry-meta">${c.issuer || ''}${c.date ? ' · ' + c.date : ''}</div>
+          <div class="rmn-entry-body-container">
+            <div class="rmn-entry-line"></div>
+            <div class="rmn-entry-body">
+              <div>${c.issuer || ''}${c.date ? ' · ' + c.date : ''}</div>
+            </div>
+          </div>
         </div>
       `).join('')}
     </div>` : ''}
     ${d.achievements ? `
     <div class="rmn-section">
       <div class="rmn-section-title">Achievements</div>
-      <div style="padding-left:16px;border-left:2px solid #e2e8f0;font-size:0.9rem;color:#475569;">${parseBullets(d.achievements)}</div>
+      <div class="rmn-ach-item">
+        <div class="rmn-entry-body-container">
+          <div class="rmn-entry-line"></div>
+          <div class="rmn-entry-body">
+            ${parseBullets(d.achievements)}
+          </div>
+        </div>
+      </div>
+    </div>` : ''}
+  </div>`;
+}
+
+function renderAcademic(d) {
+  const frontendBackend = parseSkills(d.skills.frontendBackend);
+  const languagesConcepts = parseSkills(d.skills.languagesConcepts);
+  const databaseTools = parseSkills(d.skills.databaseTools);
+  const soft = parseSkills(d.skills.soft);
+  const aiMachineLearning = parseSkills(d.skills.aiMachineLearning);
+  const tools = parseSkills(d.skills.tools);
+  const softSkills = parseSkills(d.skills.softSkills);
+
+  const contactItems = [];
+  if (d.phone) contactItems.push(`<span><i class="fas fa-phone"></i> ${d.phone}</span>`);
+  if (d.email) contactItems.push(`<span><i class="fas fa-envelope"></i> ${d.email}</span>`);
+  if (d.location) contactItems.push(`<span><i class="fas fa-map-marker-alt"></i> ${d.location}</span>`);
+  if (d.linkedin) contactItems.push(`<span><a href="${formatUrl(d.linkedin)}" target="_blank" class="ra-link"><i class="fab fa-linkedin"></i> LinkedIn</a></span>`);
+  if (d.github) contactItems.push(`<span><a href="${formatUrl(d.github)}" target="_blank" class="ra-link"><i class="fab fa-github"></i> GitHub</a></span>`);
+  if (d.website) contactItems.push(`<span><a href="${formatUrl(d.website)}" target="_blank" class="ra-link"><i class="fas fa-globe"></i> Portfolio</a></span>`);
+
+  return `
+  <div class="resume-academic">
+    <div class="ra-header">
+      <div class="ra-name">${d.fullName || 'Your Name'}</div>
+      <div class="ra-contact">
+        ${contactItems.join(' | ')}
+      </div>
+    </div>
+    ${d.summary ? `
+    <div class="ra-section">
+      <div class="ra-section-title">Summary</div>
+      <p class="ra-summary-text">${d.summary}</p>
+    </div>` : ''}
+    ${(frontendBackend.length || languagesConcepts.length || databaseTools.length || soft.length || aiMachineLearning.length || tools.length || softSkills.length) ? `
+    <div class="ra-section">
+      <div class="ra-section-title">Skills</div>
+      <div class="ra-skills-list">
+        ${frontendBackend.length ? `<div><strong>Frontend & Backend:</strong> ${frontendBackend.join(', ')}</div>` : ''}
+        ${languagesConcepts.length ? `<div><strong>Programming Languages & Core Concepts:</strong> ${languagesConcepts.join(', ')}</div>` : ''}
+        ${databaseTools.length ? `<div><strong>Database & Tools:</strong> ${databaseTools.join(', ')}</div>` : ''}
+        ${soft.length ? `<div><strong>Libraries & Frameworks:</strong> ${soft.join(', ')}</div>` : ''}
+        ${aiMachineLearning.length ? `<div><strong>AI & Machine Learning:</strong> ${aiMachineLearning.join(', ')}</div>` : ''}
+        ${tools.length ? `<div><strong>Tools:</strong> ${tools.join(', ')}</div>` : ''}
+        ${softSkills.length ? `<div><strong>Soft Skills:</strong> ${softSkills.join(', ')}</div>` : ''}
+      </div>
+    </div>` : ''}
+    ${d.experience.some(e => e.title || e.company) ? `
+    <div class="ra-section">
+      <div class="ra-section-title">Experience</div>
+      ${d.experience.filter(e => e.title || e.company).map(e => `
+        <div class="ra-entry">
+          <div class="ra-entry-header">
+            <span><strong>${e.title}</strong>${e.company ? ` · <strong>${e.company}</strong>` : ''}</span>
+            <span class="ra-right-align"><strong>${e.startDate}${e.endDate ? ' — ' + e.endDate : ''}</strong></span>
+          </div>
+          ${e.location ? `<div class="ra-entry-subtitle"><em>${e.location}</em></div>` : ''}
+          <div class="ra-entry-desc">${parseBullets(e.description)}</div>
+        </div>
+      `).join('')}
+    </div>` : ''}
+    ${d.projects.some(p => p.name) ? `
+    <div class="ra-section">
+      <div class="ra-section-title">Projects</div>
+      ${d.projects.filter(p => p.name).map(p => `
+        <div class="ra-entry">
+          <div class="ra-project-header">
+            <span class="ra-project-title">
+              <strong>${p.name}</strong>
+              ${p.link ? `<a href="${formatUrl(p.link)}" target="_blank" class="ra-link"><i class="fas fa-link"></i> Link</a>` : ''}
+            </span>
+            <span class="ra-project-tech"><em>${p.technologies || ''}</em></span>
+          </div>
+          <div class="ra-entry-desc">${parseBullets(p.description)}</div>
+        </div>
+      `).join('')}
+    </div>` : ''}
+    ${d.education.some(e => e.institution) ? `
+    <div class="ra-section">
+      <div class="ra-section-title">Education</div>
+      ${d.education.filter(e => e.institution).map(e => `
+        <div class="ra-entry">
+          <div class="ra-entry-header">
+            <span><strong>${e.institution}</strong></span>
+            <span class="ra-right-align"><strong>GPA: ${e.gpa || ''}</strong></span>
+          </div>
+          <div class="ra-entry-subheader-row">
+            <span><em>${e.degree}${e.field ? ' in ' + e.field : ''}</em></span>
+            <span class="ra-right-align"><em>${e.startDate}${e.endDate ? ' — ' + e.endDate : ''}</em></span>
+          </div>
+          ${e.achievements ? `<div class="ra-entry-desc" style="margin-top: 4px;">${parseBullets(e.achievements)}</div>` : ''}
+        </div>
+      `).join('')}
+    </div>` : ''}
+    ${d.certifications.some(c => c.name) ? `
+    <div class="ra-section">
+      <div class="ra-section-title">Certifications</div>
+      <div class="ra-cert-desc">
+        <ul class="bullet-list">
+          ${d.certifications.filter(c => c.name).map(c => `
+            <li class="bullet-item">
+              <span class="bullet-marker">•</span>
+              <span class="bullet-content">${c.name}${c.issuer ? ' — ' + c.issuer : ''}${c.date ? ' (' + c.date + ')' : ''}</span>
+            </li>
+          `).join('')}
+        </ul>
+      </div>
+    </div>` : ''}
+    ${d.achievements ? `
+    <div class="ra-section">
+      <div class="ra-section-title">Achievements</div>
+      <div class="ra-entry-desc">${parseBullets(d.achievements)}</div>
     </div>` : ''}
   </div>`;
 }

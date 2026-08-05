@@ -103,7 +103,10 @@ function renderPersonal(d) {
         <label>GitHub</label>
         <input type="url" id="github" value="${d.github}" placeholder="https://github.com/you" />
       </div>
-      <div class="form-group"></div>
+      <div class="form-group">
+        <label>Designation / Professional Title (Portfolio Only)</label>
+        <input type="text" id="designation" value="${d.designation || ''}" placeholder="e.g. Aspiring Data Scientist & AI Enthusiast" />
+      </div>
     </div>
     <div class="form-group">
       <label>Professional Summary</label>
@@ -119,48 +122,110 @@ function renderEducation(d) {
     <h2><i class="fas fa-graduation-cap"></i> Education</h2>
     <p class="form-desc">Add your educational background. You can add multiple entries.</p>
     <div id="education-entries">
-      ${d.education.map((edu, i) => `
+      ${d.education.map((edu, i) => {
+        const type = edu.type || 'university';
+        return `
         <div class="entry-card" data-index="${i}">
           <div class="entry-header">
             <h4>Education #${i + 1}</h4>
             ${d.education.length > 1 ? `<button class="btn-remove" data-remove="education" data-index="${i}"><i class="fas fa-trash"></i> Remove</button>` : ''}
           </div>
-          <div class="form-row">
-            <div class="form-group">
-              <label>Institution <span class="required">*</span></label>
-              <input type="text" data-field="education" data-index="${i}" data-key="institution" value="${edu.institution}" placeholder="University Name" />
-            </div>
-            <div class="form-group">
-              <label>Degree</label>
-              <input type="text" data-field="education" data-index="${i}" data-key="degree" value="${edu.degree}" placeholder="Bachelor of Science" />
-            </div>
+          <div class="form-group" style="margin-bottom: 20px;">
+            <label>Education Type</label>
+            <select data-field="education" data-index="${i}" data-key="type" class="form-select-type" style="width: 100%; padding: 12px 16px; background: var(--bg-dark); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.95rem; transition: var(--transition);">
+              <option value="university" ${type === 'university' ? 'selected' : ''}>University / Higher Education</option>
+              <option value="school10" ${type === 'school10' ? 'selected' : ''}>10th Standard (High School)</option>
+              <option value="school12" ${type === 'school12' ? 'selected' : ''}>12th Standard (Higher Secondary)</option>
+            </select>
           </div>
-          <div class="form-row">
-            <div class="form-group">
-              <label>Field of Study</label>
-              <input type="text" data-field="education" data-index="${i}" data-key="field" value="${edu.field}" placeholder="Computer Science" />
+          
+          ${type === 'school10' ? `
+            <div class="form-row">
+              <div class="form-group">
+                <label>School Name <span class="required">*</span></label>
+                <input type="text" data-field="education" data-index="${i}" data-key="institution" value="${edu.institution || ''}" placeholder="e.g. School Name" />
+              </div>
+              <div class="form-group">
+                <label>Standard</label>
+                <input type="text" data-field="education" data-index="${i}" data-key="degree" value="${edu.degree || '10th Standard'}" placeholder="e.g. 10th Standard" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Year of Passing</label>
+                <input type="text" data-field="education" data-index="${i}" data-key="endDate" value="${edu.endDate || ''}" placeholder="e.g. 2021" />
+              </div>
+              <div class="form-group">
+                <label>Percentage / GPA</label>
+                <input type="text" data-field="education" data-index="${i}" data-key="gpa" value="${edu.gpa || ''}" placeholder="e.g. 85% or 8.5/10" />
+              </div>
+            </div>
+          ` : type === 'school12' ? `
+            <div class="form-row">
+              <div class="form-group">
+                <label>School Name <span class="required">*</span></label>
+                <input type="text" data-field="education" data-index="${i}" data-key="institution" value="${edu.institution || ''}" placeholder="e.g. School Name" />
+              </div>
+              <div class="form-group">
+                <label>Standard</label>
+                <input type="text" data-field="education" data-index="${i}" data-key="degree" value="${edu.degree || '12th Standard'}" placeholder="e.g. 12th Standard" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Stream / Field of Study</label>
+                <input type="text" data-field="education" data-index="${i}" data-key="field" value="${edu.field || ''}" placeholder="e.g. Science, Commerce, Arts" />
+              </div>
+              <div class="form-group">
+                <label>Year of Passing</label>
+                <input type="text" data-field="education" data-index="${i}" data-key="endDate" value="${edu.endDate || ''}" placeholder="e.g. 2023" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Percentage / GPA</label>
+                <input type="text" data-field="education" data-index="${i}" data-key="gpa" value="${edu.gpa || ''}" placeholder="e.g. 90% or 9.0/10" />
+              </div>
+              <div class="form-group"></div>
+            </div>
+          ` : `
+            <div class="form-row">
+              <div class="form-group">
+                <label>Institution <span class="required">*</span></label>
+                <input type="text" data-field="education" data-index="${i}" data-key="institution" value="${edu.institution || ''}" placeholder="University Name" />
+              </div>
+              <div class="form-group">
+                <label>Degree</label>
+                <input type="text" data-field="education" data-index="${i}" data-key="degree" value="${edu.degree || ''}" placeholder="Bachelor of Science" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Field of Study</label>
+                <input type="text" data-field="education" data-index="${i}" data-key="field" value="${edu.field || ''}" placeholder="Computer Science" />
+              </div>
+              <div class="form-group">
+                <label>GPA</label>
+                <input type="text" data-field="education" data-index="${i}" data-key="gpa" value="${edu.gpa || ''}" placeholder="3.8/4.0" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Start Date</label>
+                <input type="text" data-field="education" data-index="${i}" data-key="startDate" value="${edu.startDate || ''}" placeholder="Aug 2020" />
+              </div>
+              <div class="form-group">
+                <label>End Date</label>
+                <input type="text" data-field="education" data-index="${i}" data-key="endDate" value="${edu.endDate || ''}" placeholder="May 2024 or Present" />
+              </div>
             </div>
             <div class="form-group">
-              <label>GPA</label>
-              <input type="text" data-field="education" data-index="${i}" data-key="gpa" value="${edu.gpa}" placeholder="3.8/4.0" />
+              <label>Achievements / Notes</label>
+              <textarea data-field="education" data-index="${i}" data-key="achievements" rows="2" placeholder="Dean's List, relevant coursework, honors...">${edu.achievements || ''}</textarea>
             </div>
-          </div>
-          <div class="form-row">
-            <div class="form-group">
-              <label>Start Date</label>
-              <input type="text" data-field="education" data-index="${i}" data-key="startDate" value="${edu.startDate}" placeholder="Aug 2020" />
-            </div>
-            <div class="form-group">
-              <label>End Date</label>
-              <input type="text" data-field="education" data-index="${i}" data-key="endDate" value="${edu.endDate}" placeholder="May 2024 or Present" />
-            </div>
-          </div>
-          <div class="form-group">
-            <label>Achievements / Notes</label>
-            <textarea data-field="education" data-index="${i}" data-key="achievements" rows="2" placeholder="Dean's List, relevant coursework, honors...">${edu.achievements}</textarea>
-          </div>
+          `}
         </div>
-      `).join('')}
+      `;}).join('')}
     </div>
     <button class="btn-add" id="add-education"><i class="fas fa-plus"></i> Add Another Education</button>
     ${renderFormNav(1)}
@@ -220,24 +285,32 @@ function renderSkills(d) {
     <h2><i class="fas fa-code"></i> Skills</h2>
     <p class="form-desc">List your skills separated by commas.</p>
     <div class="form-group">
-      <label>Technical Skills</label>
-      <textarea id="skills-technical" rows="3" placeholder="JavaScript, Python, React, Node.js, SQL, AWS...">${d.skills.technical}</textarea>
+      <label>Frontend & Backend</label>
+      <textarea id="skills-frontendBackend" rows="3" placeholder="HTML, CSS, JavaScript, React, Node.js, Express, Python, Django...">${d.skills.frontendBackend || ''}</textarea>
     </div>
     <div class="form-group">
-      <label>Programming Languages</label>
-      <textarea id="skills-languages" rows="2" placeholder="JavaScript, Python, Java, C++...">${d.skills.languages}</textarea>
+      <label>Programming Languages & Core Concepts</label>
+      <textarea id="skills-languagesConcepts" rows="3" placeholder="JavaScript, Python, Java, C++, DSA, OOP, Git...">${d.skills.languagesConcepts || ''}</textarea>
     </div>
     <div class="form-group">
-      <label>Tools & Platforms</label>
-      <textarea id="skills-tools" rows="2" placeholder="Git, Docker, VS Code, Figma, Jira...">${d.skills.tools}</textarea>
+      <label>Database & Tools</label>
+      <textarea id="skills-databaseTools" rows="2" placeholder="MySQL, PostgreSQL, MongoDB, Git, Docker, VS Code...">${d.skills.databaseTools || ''}</textarea>
     </div>
     <div class="form-group">
       <label>Libraries & Frameworks</label>
-      <textarea id="skills-soft" rows="2" placeholder="React, Next.js, Gatsby, Node.js, Express...">${d.skills.soft}</textarea>
+      <textarea id="skills-soft" rows="2" placeholder="React, Next.js, Gatsby, Node.js, Express...">${d.skills.soft || ''}</textarea>
+    </div>
+    <div class="form-group">
+      <label>AI & Machine Learning</label>
+      <textarea id="skills-aiMachineLearning" rows="2" placeholder="Python, TensorFlow, PyTorch, Keras, OpenCV, Scikit-learn, NLP...">${d.skills.aiMachineLearning || ''}</textarea>
+    </div>
+    <div class="form-group">
+      <label>Tools</label>
+      <textarea id="skills-tools" rows="2" placeholder="Git, GitHub, VS Code, Docker, AWS, GCP, Jupyter...">${d.skills.tools || ''}</textarea>
     </div>
     <div class="form-group">
       <label>Soft Skills</label>
-      <textarea id="skills-softSkills" rows="2" placeholder="Communication, Teamwork, Problem Solving, Leadership, Time Management...">${d.skills.softSkills}</textarea>
+      <textarea id="skills-softSkills" rows="2" placeholder="Communication, Teamwork, Problem Solving, Leadership, Time Management...">${d.skills.softSkills || ''}</textarea>
     </div>
     ${renderFormNav(3)}
   </div>`;
@@ -330,7 +403,8 @@ function renderTemplateSelection() {
   const templates = [
     { id: 'modern', name: 'Modern', desc: 'Two-column layout with color accents', color: '#4F46E5' },
     { id: 'classic', name: 'Classic', desc: 'Traditional professional format', color: '#1a1a1a' },
-    { id: 'minimal', name: 'Minimal', desc: 'Clean and elegant with subtle touches', color: '#94a3b8' }
+    { id: 'minimal', name: 'Minimal', desc: 'Clean and elegant with subtle touches', color: '#94a3b8' },
+    { id: 'academic', name: 'Academic', desc: 'Centered header with standard ATS-friendly layout', color: '#111827' }
   ];
   return `
   <div class="form-section">
@@ -410,6 +484,22 @@ function getTemplateThumb(id, color) {
         <div style="border:1px solid #e2e8f0;padding:2px 8px;border-radius:50px;font-size:6px;color:#475569;">React</div>
         <div style="border:1px solid #e2e8f0;padding:2px 8px;border-radius:50px;font-size:6px;color:#475569;">Node</div>
       </div>
+    </div>`,
+    academic: `<div style="padding:20px;font-family:Inter,sans-serif;height:100%;text-align:center;">
+      <div style="font-size:15px;font-weight:900;color:#111827;">JOHN DOE</div>
+      <div style="font-size:6.5px;color:#4b5563;margin:4px 0 8px;">john@email.com | (555) 000-0000 | LinkedIn</div>
+      <div style="border-top:1px solid #d1d5db;margin:6px 0;width:100%;"></div>
+      <div style="text-align:left;">
+        <div style="font-size:7.5px;font-weight:700;text-transform:uppercase;border-bottom:1px solid #9ca3af;padding-bottom:2px;margin-bottom:4px;">Education</div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:2px;">
+          <span style="font-size:6.5px;font-weight:700;">University Name</span>
+          <span style="font-size:6.5px;">GPA: 3.8/4.0</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+          <span style="font-size:6px;font-style:italic;">Bachelor of Science</span>
+          <span style="font-size:6px;font-style:italic;">2020 - 2024</span>
+        </div>
+      </div>
     </div>`
   };
   return styles[id] || '';
@@ -429,12 +519,12 @@ function saveCurrentStep() {
   const step = store.currentStep;
 
   if (step === 0) {
-    ['fullName', 'email', 'phone', 'location', 'website', 'linkedin', 'github', 'summary'].forEach(f => {
+    ['fullName', 'email', 'phone', 'location', 'website', 'linkedin', 'github', 'summary', 'designation'].forEach(f => {
       const el = document.getElementById(f);
       if (el) d[f] = el.value;
     });
   } else if (step === 3) {
-    ['technical', 'languages', 'tools', 'soft', 'softSkills'].forEach(f => {
+    ['frontendBackend', 'languagesConcepts', 'databaseTools', 'soft', 'aiMachineLearning', 'tools', 'softSkills'].forEach(f => {
       const el = document.getElementById(`skills-${f}`);
       if (el) d.skills[f] = el.value;
     });
@@ -507,7 +597,7 @@ export function bindBuilderEvents() {
   // Add entries
   document.getElementById('add-education')?.addEventListener('click', () => {
     saveCurrentStep();
-    store.formData.education.push({ institution: '', degree: '', field: '', startDate: '', endDate: '', gpa: '', achievements: '' });
+    store.formData.education.push({ type: 'university', institution: '', degree: '', field: '', startDate: '', endDate: '', gpa: '', achievements: '' });
     updateFormUI();
   });
   document.getElementById('add-experience')?.addEventListener('click', () => {
@@ -533,6 +623,14 @@ export function bindBuilderEvents() {
       const field = btn.dataset.remove;
       const idx = parseInt(btn.dataset.index);
       store.formData[field].splice(idx, 1);
+      updateFormUI();
+    });
+  });
+
+  // Education type change listener
+  document.querySelectorAll('[data-key="type"]').forEach(select => {
+    select.addEventListener('change', () => {
+      saveCurrentStep();
       updateFormUI();
     });
   });
