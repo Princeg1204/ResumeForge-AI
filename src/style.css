@@ -697,7 +697,8 @@ input, textarea, select { font-family: inherit; outline: none; }
 }
 .resume-minimal .rmn-project-item,
 .resume-minimal .rmn-edu-item,
-.resume-minimal .rmn-cert-item {
+.resume-minimal .rmn-cert-item,
+.resume-minimal .rmn-exp-item {
   margin-bottom: 12px;
 }
 .resume-minimal .rmn-entry-title {
@@ -993,74 +994,6 @@ input, textarea, select { font-family: inherit; outline: none; }
   .preview-header { flex-direction: column; align-items: flex-start; }
   .templates-grid { grid-template-columns: 1fr 1fr; }
   .progress-label { display: none; }
-  letter-spacing: 0.5px;
-}
-.resume-academic .ra-summary-text {
-  font-size: 0.88rem;
-  color: #374151;
-  line-height: 1.5;
-  margin: 0;
-}
-.resume-academic .ra-skills-list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 0.88rem;
-  color: #374151;
-}
-.resume-academic .ra-skills-list strong {
-  color: #111827;
-}
-.resume-academic .ra-entry {
-  margin-bottom: 10px;
-}
-.resume-academic .ra-entry-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  font-size: 0.92rem;
-}
-.resume-academic .ra-entry-subheader-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  font-size: 0.88rem;
-  color: #4b5563;
-  margin-top: 1px;
-}
-.resume-academic .ra-entry-subtitle {
-  font-size: 0.85rem;
-  color: #4b5563;
-  margin-top: 1px;
-}
-.resume-academic .ra-entry-desc {
-  font-size: 0.88rem;
-  color: #374151;
-  margin-top: 4px;
-}
-.resume-academic .ra-cert-desc {
-  font-size: 0.88rem;
-  color: #374151;
-}
-.resume-academic .bullet-content {
-  font-size: 0.88rem !important;
-  color: #374151 !important;
-}
-.resume-academic .bullet-marker {
-  color: #374151 !important;
-}
-.resume-academic .ra-link {
-  margin-left: 6px;
-  font-size: 0.82rem;
-  color: #4b5563;
-  text-decoration: none;
-}
-.resume-academic .ra-link:hover {
-  text-decoration: underline;
-  color: #111827;
-}
-.resume-academic .ra-right-align {
-  text-align: right;
 }
 
 /* ===== PORTFOLIO PREVIEW ===== */

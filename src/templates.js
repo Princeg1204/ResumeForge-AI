@@ -212,6 +212,22 @@ function renderClassic(d) {
         ${softSkills.length ? `<div class="rc-skill-row"><strong>Soft Skills:</strong> ${softSkills.join(', ')}</div>` : ''}
       </div>
     </div>` : ''}
+    ${d.experience.some(e => e.title || e.company) ? `
+    <div class="rc-section">
+      <div class="rc-section-title">Experience</div>
+      ${d.experience.filter(e => e.title || e.company).map(e => `
+        <div class="rc-entry">
+          <div class="rc-project-header">
+            <span class="rc-project-title">
+              <strong>${e.title}</strong>${e.company ? ` · ${e.company}` : ''}
+            </span>
+            <span class="rc-project-tech">${e.startDate}${e.endDate ? ' — ' + e.endDate : ''}</span>
+          </div>
+          ${e.location ? `<div style="font-size:0.88rem;color:#666;font-style:italic;margin-top:1px;">${e.location}</div>` : ''}
+          <div class="rc-entry-desc">${parseBullets(e.description)}</div>
+        </div>
+      `).join('')}
+    </div>` : ''}
     ${d.projects.some(p => p.name) ? `
     <div class="rc-section">
       <div class="rc-section-title">Projects</div>
@@ -302,6 +318,24 @@ function renderMinimal(d) {
         ${tools.length ? `<div class="rmn-skill-row"><div class="rmn-skill-line"></div><div class="rmn-skill-content"><strong>Tools:</strong> ${tools.join(', ')}</div></div>` : ''}
         ${softSkills.length ? `<div class="rmn-skill-row"><div class="rmn-skill-line"></div><div class="rmn-skill-content"><strong>Soft Skills:</strong> ${softSkills.join(', ')}</div></div>` : ''}
       </div>
+    </div>` : ''}
+    ${d.experience.some(e => e.title || e.company) ? `
+    <div class="rmn-section">
+      <div class="rmn-section-title">Experience</div>
+      ${d.experience.filter(e => e.title || e.company).map(e => `
+        <div class="rmn-exp-item">
+          <div class="rmn-entry-title">
+            ${e.title}${e.company ? ` · <span style="font-weight:600;color:#334155;">${e.company}</span>` : ''}
+          </div>
+          <div class="rmn-entry-tech">${e.startDate}${e.endDate ? ' — ' + e.endDate : ''}${e.location ? ' · ' + e.location : ''}</div>
+          <div class="rmn-entry-body-container">
+            <div class="rmn-entry-line"></div>
+            <div class="rmn-entry-body">
+              ${parseBullets(e.description)}
+            </div>
+          </div>
+        </div>
+      `).join('')}
     </div>` : ''}
     ${d.projects.some(p => p.name) ? `
     <div class="rmn-section">
